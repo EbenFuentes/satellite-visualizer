@@ -1,0 +1,108 @@
+
+ 
+ svg{
+  /* min-height: 100vh;
+  width: 100%;
+
+
+  background-size: ;
+*/
+background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),
+url(sky.jpg);
+background-repeat: no-repeat;
+background-size: 100% 100%;
+}
+.graph-svg-component {
+  background-color: rgb(34, 52, 68);
+}
+.projection{
+ margin-top:-45px;  /* I chagned this from -50px to -100px*/
+  margin-left:700px;
+  background-color: #ffffff;
+  color: black;
+  
+  font-size: 16px;
+  border: none;
+  cursor: pointer;
+
+  font-family: Georgia, sans-serif;
+}
+.projectionPick{
+  background-color: #ffffff;
+  height: 50px;
+  font-family: Georgia, sans-serif;
+}
+.date{
+  /* margin-top: 40px; */
+  margin-left:0px;
+  background-color: #ffffff;
+  color: black;
+  
+  font-size: 16px;
+  border: none;
+  cursor: pointer;
+
+  font-family: Georgia, sans-serif;
+}
+.maybe{
+  background-color: #ffffff;
+}
+
+.datePick{
+  background-color: #ffffff;
+  height: 50px;
+  font-family: Georgia, sans-serif;
+}
+body {
+  
+
+  background-size: 90%;
+}
+
+
+/* .txtdate{
+  position: relative;
+  top: 0.3em;
+  font-size: 0.6em;
+  width:5px;
+} */
+.graticule {
+  stroke: #505050;
+  stroke-width: 1;
+  fill: none;
+}
+
+
+#titlee{
+  top:50%;
+  font-family:"Raleway", sans-serif; 
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 4.0em;
+  /* text-shadow: 0px 0px 5px #575757, 0px 0px 10px #575757, 0px 0px 10px #575757,
+  0px 0px 20px  #575757; */
+  color: "black";
+  
+}
+
+.form-co{
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  padding-top:70px;
+  font-size: 3.25rem;
+  font-family: Georgia, sans-serif;
+  width: 20%;
+}
+.form-control{
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-size: 4.25rem;
+  font-family: Georgia, sans-serif;
+}
+.ps{
+ -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-size: 1.0rem;
+  font-family: Georgia, sans-serif;
+  width: 20%;
+}
