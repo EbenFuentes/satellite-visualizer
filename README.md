@@ -154,6 +154,50 @@ If all things go right run this command to get the program running
 ```
 python -m flask run
 ```
+## PROCESSING SEM ALMANAC DATA WITH SCRIPT
+
+Make sure that you cd into the correct file path, this file path needs to hold the generate_dop_data.py
+Once you are here we make sure that the SEM ALMANAC file is also inside the same directory. 
+
+> [!IMPORTANT]
+> Check the path to file, in the original code the name for the SEM ALMANAC was different from new downloaded file.
+
+This is the command at the moment to process the data conversion.
+```
+export TIME_KEY=2024-08-21T15:40:30Z
+python generate_dop_data.py
+```
+
+## MAKING THE DATABASE (PART 1)
+
+This command is used to start influxdb
+```
+sudo systemctl start influxdb
+```
+
+This checks if the system is running, to exit out afterwards use :q
+
+```
+sudo systemctl status influxdb
+```
+
+To make the database run this commands
+
+```
+influx
+```
+creating a basic database is created by running this command.
+```
+CREATE DATABASE "name of data base"
+```
+Now lets see the data base, this command will return the databasses that are stored
+
+```
+SHOW DATABASES
+```
+
+
+
 
 
 
