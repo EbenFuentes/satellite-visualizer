@@ -748,7 +748,7 @@ if __name__ == "__main__":
     propEpoch = [dt_time.year, dt_time.month, dt_time.day, dt_time.hour, dt_time.minute, dt_time.second]
     # SEM almanac online source: https://www.navcen.uscg.gov/?pageName=gpsAlmanacs
     # SEM almanac file location
-    sem_file = os.getenv('SEM_ALM_FILE', 'current_sem_week.txt')
+    sem_file = os.getenv('SEM_ALM_FILE', 'current_sem.txt')
     # DOP output file
     output_file = os.getenv('DOP_OUTPUT_FILE', 'dop_output.txt')
     longrid = np.linspace(-180, 180, 500 + 1)  # Latitude values in deg
