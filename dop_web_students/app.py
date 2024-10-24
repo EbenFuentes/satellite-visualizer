@@ -1,9 +1,8 @@
 from datetime import datetime
 from flask import Flask, render_template, url_for, request, flash, redirect, Request
 from influxdb import InfluxDBClient
+import requests
 
-
-import csv
 import os
 # Environment variables
 # InfluxDB V1
@@ -80,7 +79,7 @@ def query_influxdb_v1(start:str, stop:str, constellation:str, database:str):
             col_index = index - 1
             # Append the current DOP row
             result_list.append([col_index, "_result", col_index, time, latitude, longitude, constellation, pdop])
-            
+    # NEEED TO CHANGE THIS // IT SHOULD NOT BE THIS   
     with open("./static/script/output.csv", 'w', newline='') as f:
         writer = csv.writer(f)
         writer.writerows(result_list)
@@ -88,6 +87,9 @@ def query_influxdb_v1(start:str, stop:str, constellation:str, database:str):
     print(f"Time Elapsed for InfluxDB V1 Query: {end_time - start_time}")
 
 @app.route('/', methods=('GET', 'POST'))
+def get_data(measurements):
+    response =  requests.get()
+
 def index():
     if request.method == 'POST':
         start = request.form['start']
@@ -99,5 +101,7 @@ def index():
         query_influxdb_v1(start=start, stop=stop, constellation=constellation, database=database)
         return redirect(url_for('index'))    
     return render_template('index.html')
-  
+
+
+
 app.run(host='0.0.0.0', port=5020, debug= True)

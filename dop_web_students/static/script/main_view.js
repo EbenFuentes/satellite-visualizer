@@ -1,11 +1,12 @@
 import define1 from "./e93997d5089d7165@2303.js";
-  
-function _csv(FileAttachment,date) {
-  return FileAttachment(date.value).csv();
-}
 
-function _createGeoJson(csv) {
-  return csv.map((Object) => {
+// THIS NEEDS TO BE FIXED
+function _txt(FileAttachment,date) {
+  return FileAttachment(date.value).text();
+}
+// THIS NEEDS TO BE FIXED
+function _createGeoJson(txt) {
+  return txt.map((Object) => {
     return {
       type: "Feature",
       geometry: {
