@@ -1,10 +1,15 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from influxdb import InfluxDBClient
-from Model import GPSData
-from fastapi.responses import JSONResponse
+
+# connections into influxdb
+INFLUXDB_HOST = "localhost"
+INFLUXDB_PORT = "8086"
+INFLUXDB_USERNAME = "username"
+INFLUXDB_PASSWORD = "password"
+INFLUXDB_DATABASE = "mydopdb"
 
 
-# allos queries from the api
+# allows queries from the api
 app = FastAPI()
 
 # path to get information 
@@ -50,12 +55,37 @@ async def write_data(data: GPSData):
 
 
 '''
+# instance of InfluxDBClient
+# from modules
+client = InfluxDBClient(
+    host = INFLUXDB_HOST, 
+    port = INFLUXDB_PORT, 
+    username= INFLUXDB_USERNAME, 
+    password= INFLUXDB_PASSWORD, 
+    database= INFLUXDB_DATABASE
+    )
 
-client = InfluxDBClient(host = "host", port = 80, username= 'username', password='password', database= 'database')
+# message to check fastapi is functioning
+@app.get("/")
+async def read_root():
+    return{"message": "Welcome to FastAPI with INFLUXDB"}
 
-@app.get("/data")
-async def get_data(measurement: str):
-    query = f'SELECT * FROM "{measurement}" ORDER by time DESC LIMIT 10'
-    results = client.query(query)
-    points = list(results.get_points())
-    return JSONResponse(content = points)
+@app.get("/data/dop")
+async def get_dop_data():
+
+    # Query
+    query = "SELECT * FROM dop LIMIT 10;"
+    #
+    try: 
+    # this is the part that sends the query to the db 
+        result = client.query(query)
+    # gets the points  (the data)
+        points = list(result.get_points())
+    # uses a dictionary to get data points [key, value]
+        data = [{k: v for k, v in point.items()} for point in points]
+
+        return {"results": data}
+    
+    # to catch exceptions within try                
+    except Exception as e:
+        raise HTTPException(status_code = 500, detail=str(e))
