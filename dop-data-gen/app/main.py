@@ -16,8 +16,60 @@ app = FastAPI()
 
 # terminal command  uvicorn main:app --reload --port 8001 # reload allows for reload instead of relaunching
 
+
+# instance of InfluxDBClient
+# from modules
+client = InfluxDBClient(
+    host = INFLUXDB_HOST, 
+    port = INFLUXDB_PORT, 
+    username= INFLUXDB_USERNAME, 
+    password= INFLUXDB_PASSWORD, 
+    database= INFLUXDB_DATABASE
+    )
+
+
+# message to check fastapi is functioning
 '''
-This is the potential method to add data from the front end
+@app.get("/")
+async def read_root():
+    return{"message": "Welcome to FastAPI with INFLUXDB"}
+'''
+
+
+@app.get("/data/dop")
+async def get_dop():
+    query = 'SELECT "Latitude", "Longitude", "GDOP" FROM "dop" LIMIT 10;'
+
+    try:
+
+        results = client.query(query)
+        points = list(results.get_points())
+
+        data = [ {
+                "Latitude": point.get("Latitude"),
+                "Longitude":point.get("Longitude"),
+                "GDOP": point.get("GDOP")
+
+            }
+            for point in points
+        ]
+    
+        return {"results":data}
+
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.route('/data')
+def get_data():
+    measurements = get_measurements_from_db()  # Call to retrieve the data
+    return render_template('index.html', measurements=measurements)
+
+
+
+
+'''
+This is the potential method to add data from the front end side
 @app.post("/write")
 async def write_data(data: GPSData):
     
@@ -55,21 +107,9 @@ async def write_data(data: GPSData):
 
 
 '''
-# instance of InfluxDBClient
-# from modules
-client = InfluxDBClient(
-    host = INFLUXDB_HOST, 
-    port = INFLUXDB_PORT, 
-    username= INFLUXDB_USERNAME, 
-    password= INFLUXDB_PASSWORD, 
-    database= INFLUXDB_DATABASE
-    )
 
-# message to check fastapi is functioning
-@app.get("/")
-async def read_root():
-    return{"message": "Welcome to FastAPI with INFLUXDB"}
 
+'''
 @app.get("/data/dop")
 async def get_dop_data():
 
@@ -89,3 +129,7 @@ async def get_dop_data():
     # to catch exceptions within try                
     except Exception as e:
         raise HTTPException(status_code = 500, detail=str(e))
+
+
+
+'''
