@@ -59,14 +59,9 @@ async def get_dop():
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-
-@app.route('/data')
-def get_data():
-    measurements = get_measurements_from_db()  # Call to retrieve the data
-    return render_template('index.html', measurements=measurements)
-
-
-
+@app.get("/data/{measurements}")
+async def get_data(measurements: str):
+    return {"measurements": measurements}
 
 '''
 This is the potential method to add data from the front end side

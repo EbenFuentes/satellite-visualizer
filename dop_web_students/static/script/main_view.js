@@ -1,6 +1,28 @@
 import define1 from "./e93997d5089d7165@2303.js";
 
 
+
+/* client set up that connect to influxdb*/
+
+const Influx = require("influx");
+
+const influx = new Influx.InfluxDB({
+  host: 'locolhost',
+  database: 'mydopdb',
+  username: 'username',
+  password: 'database'
+
+});
+
+// test connection
+influx.ping()
+  .then(() => console.log("connected to influxdb"))
+  .catch(err => console.log("No connection to influx", err));
+
+
+
+
+
 async function fetch_dop_data() {
   try{
     const response = await fetch("/data/dop");
@@ -47,3 +69,4 @@ async function visual_data(){
 }
 
 visual_data();
+
