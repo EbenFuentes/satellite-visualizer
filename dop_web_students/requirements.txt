@@ -1,4 +1,0 @@
-flask
-influxdb-client
-influxdb
-pandas
