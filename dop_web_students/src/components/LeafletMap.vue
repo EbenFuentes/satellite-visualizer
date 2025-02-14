@@ -7,11 +7,9 @@
 </template>
 
 <script setup>
-import { ref } from "vue";
 import VueDatePicker from "@vuepic/vue-datepicker";
 import "@vuepic/vue-datepicker/dist/main.css";
 
-const date = ref();
 </script>
 
 <script>
@@ -22,11 +20,13 @@ import "leaflet/dist/leaflet.css";
 export default {
   data() {
     return {
+      date: new Date(),
       data: {
         x: [],
         y: [],
         z: []
       },
+      map: null,
       latMin: -91.44,
       latMax: 91.44,
       lngMin: -181.44,
@@ -50,7 +50,17 @@ export default {
   async mounted() {
     this.generateData();
     await this.fetchDataFromFastAPI();
-    this.initializeMap();
+    this.$nextTick(() => {
+        this.initializeMap();
+    });
+  },
+  watch: {
+    async date(newDate) {
+      console.log("Data changed:", newDate);
+      console.log(this.data);
+      await this.fetchDataFromFastAPI();
+      this.restartMap();
+    }
   },
   methods: {
     async fetchDataFromFastAPI() {
@@ -59,15 +69,28 @@ export default {
         const jsonResponse = await response.json();
         const dopData = jsonResponse.results;
 
-        dopData.forEach(({ Latitude, Longitude, PDOP }) => {
+        // Clear existing data
+        this.data.z.forEach(row => row.fill(null));
+
+        dopData.forEach(({time, Latitude, Longitude, PDOP }) => {
           const lat = parseFloat(Latitude);
           const lng = parseFloat(Longitude);
           const pdop = parseFloat(PDOP);
 
-          const { i, j } = this.getIndices(lat, lng, this.latMax, this.lngMin, this.interval);
+          // Parse the time from InfluxDB and compare it with the selected date
+          const timestamp = new Date(time); // Assuming the time is in ISO 8601 format
+          const selectedDate = new Date(this.date); // Assuming the date is selected in the date picker
+      
+          // Ensure the comparison checks if the time is close to the selected date
+          const timeDiff = Math.abs(timestamp - selectedDate);
+          const threshold = 60 * 60 * 1000; // 1 hour in milliseconds
 
-          if (i >= 0 && i < this.data.z.length && j >= 0 && j < this.data.z[i].length) {
-            this.data.z[i][j] = Math.floor(pdop);
+          if (timeDiff <= threshold) { // Check if the time is within the threshold (e.g., 1 hour)
+            const { i, j } = this.getIndices(lat, lng, this.latMax, this.lngMin, this.interval);
+
+            if (i >= 0 && i < this.data.z.length && j >= 0 && j < this.data.z[i].length) {
+              this.data.z[i][j] = Math.floor(pdop);
+            }
           }
         });
 
@@ -103,8 +126,6 @@ export default {
         this.data.y.push(rowY);
         this.data.z.push(rowZ);
       }
-
-      console.log(this.data);
 
 
     },
@@ -165,7 +186,7 @@ export default {
       }
     },
     initializeMap() {
-      const map = L.map("mapid", {
+      this.map = L.map("mapid", {
         worldCopyJump: true,
         maxBounds: [[-90, -180], [90, 205]],
         minZoom: 1,
@@ -179,7 +200,7 @@ export default {
         ext: "png",
         tileSize: 512,
         zoomOffset: -1
-      }).addTo(map);
+      }).addTo(this.map);
 
       fetch("/worldmap.json")
         .then(response => response.json())
@@ -192,7 +213,7 @@ export default {
               interactive: false
             })
           });
-          geojsonLayer.addTo(map);
+          geojsonLayer.addTo(this.map);
         });
 
       L.contour(this.data, {
@@ -203,8 +224,8 @@ export default {
           fillOpacity: 1
         }),
         onEachFeature: this.onEachContour()
-      }).addTo(map);
-
+      }).addTo(this.map);
+      
       const legend = L.control({ position: "bottomright" });
 
       legend.onAdd = function () {
@@ -226,7 +247,21 @@ export default {
         return div;
       };
 
-      legend.addTo(map);
+      legend.addTo(this.map);
+    },
+    restartMap(){
+      if (this.map) {
+        this.map.stop();
+        this.map.eachLayer(layer => this.map.removeLayer(layer)); // Remove all layers
+        this.map.off();
+        this.map.remove(); // Properly destroy the map instance
+        this.map = null; // Clear reference // Properly remove the existing map instance
+      }
+
+      this.$nextTick(() => {
+        this.initializeMap();
+      });
+      
     },
     onEachContour() {
       return function (feature, layer) {
