@@ -1,6 +1,6 @@
 <template>
   <div id="app">
-    <img alt="Vue logo" src="./assets/logo.png">
+    <!-- <img alt="Vue logo" src="./assets/logo.png"> -->
     <!-- Replace HelloWorld with LeafletTest -->
     <LeafletTest />
   </div>
@@ -8,7 +8,7 @@
 
 <script>
 // Import the LeafletTest component
-import LeafletTest from './components/LeafletTest.vue'
+import LeafletTest from './components/LeafletMap.vue'
 
 export default {
   name: 'App',
