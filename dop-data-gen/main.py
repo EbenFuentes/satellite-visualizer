@@ -1,6 +1,7 @@
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from influxdb import InfluxDBClient
+import subprocess, os, datetime
 
 # connections into influxdb
 INFLUXDB_HOST = "localhost"
@@ -44,22 +45,10 @@ async def read_root():
 async def get_data():
     try:
         query = 'SELECT Latitude, Longitude, GDOP, PDOP, HDOP, VDOP, TDOP, NumInView FROM dop LIMIT 500;'
-        
-# "time": "2024-08-21T15:40:30Z",
-#             "GDOP": 1.53,
-#             "HDOP": 0.64,
-#             "Latitude": "90.0",
-#             "Longitude": "96.48",
-#             "NUM IN VIEW": 13.0,
-#             "PDOP": 1.42,
-#             "TDOP": 0.59,
-#             "VDOP": 1.26
-
-        result = client.query(query)
-        
-        points = list(result.get_points())
-        
+        result = client.query(query)     
+        points = list(result.get_points())       
         return {"results": points}
+    
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -82,3 +71,46 @@ async def get_dop_data():
     # to catch exceptions within try                
     except Exception as e:
         raise HTTPException(status_code = 500, detail=str(e))
+    
+# Round time down to the nearest hour
+def floor_hour(date_str: str) -> str:
+    """
+    Converts a given timestamp string to the nearest past hour.
+    Format: "YYYY-MM-DDTHH:MM:SSZ"
+    """
+    datetime_format = "%Y-%m-%dT%H:%M:%SZ"
+    dt = datetime.datetime.strptime(date_str, datetime_format)
+    floored_dt = dt.replace(minute=0, second=0)
+    return floored_dt.strftime(datetime_format)
+
+# Run generate_dop_data.py and write_toinfluxdb.py for given time key
+def run_dop_generation(time_key: str):
+    """
+    Automates the process of generating DOP data and writing it to InfluxDB.
+    """
+    os.environ["TIME_KEY"] = time_key
+    os.environ["INFLUXDB_WRITE_HOST_V1"] = INFLUXDB_HOST
+    os.environ["INFLUXDB_WRITE_DB"] = INFLUXDB_DATABASE
+    os.environ["INFLUXDB_WRITE_USER"] = INFLUXDB_USERNAME
+    os.environ["INFLUXDB_WRITE_PASS"] = INFLUXDB_PASSWORD
+
+    try:
+        subprocess.run(["python", "generate_dop_data.py"], check=True)
+        subprocess.run(["python", "write_to_influxdb.py"], check=True)
+    
+    except subprocess.CalledProcessError as e:
+        raise Exception(f"Error running scripts... {str(e)}")
+
+@app.get("/generate-dop")
+async def generate_dop(date: str = Query(..., description="Date in YYYY-MM-DDTHH:MM:SS format")):
+    """
+    API endpoint to generate DOP data and store it in InfluxDB.
+    """
+    try:
+        rounded_time_key = floor_hour(date)
+        run_dop_generation(rounded_time_key)  # Run DOP scripts
+
+        return {"message": f"DOP data generated for {rounded_time_key} and stored in InfluxDB"}
+
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
