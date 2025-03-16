@@ -107,10 +107,11 @@ async def generate_dop(date: str = Query(..., description="Date in YYYY-MM-DDTHH
     API endpoint to generate DOP data and store it in InfluxDB.
     """
     try:
-        rounded_time_key = floor_hour(date)
-        run_dop_generation(rounded_time_key)  # Run DOP scripts
+        date = floor_hour(date)
+        run_dop_generation(date)  # Run DOP scripts
 
-        return {"message": f"DOP data generated for {rounded_time_key} and stored in InfluxDB"}
+        print(f"DOP data successfully generated for {date}")
+        return {"message": f"DOP data generated for {date} and stored in InfluxDB"}
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
