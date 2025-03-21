@@ -2,5 +2,5 @@
 __pycache__/
 
 # Generated data files
-fastapi-backend/dop_data_gen/dop_output.txt
-fastapi-backend/dop_data_gen/current_sem.txt
+dop_data_gen/current_sem.txt
+dop_data_gen/dop_output.txt
