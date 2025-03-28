@@ -58,10 +58,10 @@ async def get_data():
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.get("/data/dop")
-async def get_dop_data():
+async def get_dop_data(date: str = Query(..., description="Date in YYYY-MM-DDTHH:MM:SS format")):
 
     # Query
-    query = "SELECT * FROM dop;"
+    query = f"SELECT * FROM dop WHERE time = '{date}'"
     #
     try: 
     # this is the part that sends the query to the db 
@@ -131,10 +131,29 @@ async def generate_dop(date: str = Query(..., description="Date in YYYY-MM-DDTHH
     """
     try:
         date = floor_hour(date)
-        run_dop_generation(date)  # Run DOP scripts
 
+        if timestamp_exists(date):
+            print(f"DOP Data exists in InfluxDB for {date}. Skipping DOP generation. Fetching DOP for {date}.")
+            return {"message": f"DOP data already exists in InfluxDB for {date}."}
+
+        # Run DOP generation scripts if timestamp does not exist in database
+        run_dop_generation(date)  
         print(f"DOP data successfully generated for {date}")
         return {"message": f"DOP data generated for {date} and stored in InfluxDB"}
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+def timestamp_exists(time_key: str) -> bool:
+    """
+    Helper function to check if timestamp/DOP Data already exists in InfluxDB.
+    """
+
+    query = f"SELECT * FROM dop WHERE time = '{time_key}' LIMIT 1"
+    try:
+        result = client.query(query)
+        points = list(result.get_points())
+        return len(points) > 0
+    except Exception as e:
+        print(f"Error checking if DOP data exists: {e}")
+        return False
